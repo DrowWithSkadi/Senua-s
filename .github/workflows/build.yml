@@ -1,0 +1,41 @@
+name: Сборка Senua
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Сборка (release)
+        run: cargo build --release
+
+      - name: Сохранить senua.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: senua
+          path: target/release/senua.exe
+
+      - name: Обновить релиз «latest»
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest target/release/senua.exe \
+            --title "Senua — последняя сборка" \
+            --notes "Автоматическая сборка из ветки main (коммит ${GITHUB_SHA::7}). Скачай senua.exe и запусти." \
+            --prerelease
