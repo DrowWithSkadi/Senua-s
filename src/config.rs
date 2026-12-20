@@ -84,10 +84,34 @@ impl Default for TaskbarCfg {
     }
 }
 
+/// Оформление окон.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(default)]
+pub struct WindowsCfg {
+    /// Кнопки окон как в macOS: три кружочка слева вместо кнопок справа.
+    pub mac_buttons: bool,
+    /// Рисовать кружки и у программ со своей шапкой (Chrome, Discord, VS Code…).
+    /// Их собственные кнопки справа при этом останутся.
+    pub on_custom_titlebars: bool,
+    /// Программы, которые не трогать (имена exe, например "photoshop.exe").
+    pub exclude: Vec<String>,
+}
+
+impl Default for WindowsCfg {
+    fn default() -> Self {
+        Self {
+            mac_buttons: true,
+            on_custom_titlebars: false,
+            exclude: Vec::new(),
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Config {
     pub taskbar: TaskbarCfg,
+    pub windows: WindowsCfg,
 }
 
 impl Config {

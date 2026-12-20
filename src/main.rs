@@ -16,6 +16,8 @@ mod native;
 #[cfg(windows)]
 mod taskbar;
 #[cfg(windows)]
+mod traffic;
+#[cfg(windows)]
 mod util;
 
 #[cfg(windows)]
